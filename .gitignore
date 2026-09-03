@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ty/
+dist/
+node_modules/
+.dataset/
+.opencode
+
+# Local environment (managed via justfile `set dotenv-load`); keep .env.example tracked
+.env
+.env.*.local
+openspec
+config.jsonc
+data/
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal

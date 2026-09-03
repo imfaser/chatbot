@@ -1,0 +1,175 @@
+[project]
+name = "deepview"
+version = "0.1.0"
+description = "DeepView workspace root"
+requires-python = ">=3.14"
+dependencies = [
+    "core",
+    "pydantic>=2.13.5",
+    "server",
+]
+[tool.uv.workspace]
+members = ["packages/*", "server"]
+[tool.uv.sources]
+core = { workspace = true }
+server = { workspace = true }
+[[tool.uv.index]]
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true
+
+[dependency-groups]
+lint = ["ruff>=0.9"]
+typecheck = ["ty>=0.0.72"]
+test = ["pytest>=9.0", "pytest-mock>=3.14", "pytest-timeout>=2.4.0", "anyio>=4"]
+# ruff extra: 用 ruff-format 代替默认的 black，和项目 formatter 保持一致
+# 需要解析远程 $ref 时再加 http;需要 GraphQL / protobuf 时再加 graphql / protobuf
+codegen = ["datamodel-code-generator[ruff]>=0.70.0"]
+dev = [
+    { include-group = "lint" },
+    { include-group = "typecheck" },
+    { include-group = "test" },
+    { include-group = "codegen" },
+]
+
+# ---- Ruff (config lives in the workspace root; closest-config wins) ----
+[tool.ruff]
+# py314 太激进：大量三方库还没跟上，agent 会不停跟 UP 规则打架
+target-version = "py312"
+line-length = 100
+extend-exclude = [".venv", "dist", "docs", ".opencode", "generated"]
+
+[tool.ruff.lint]
+extend-select = [
+    "I",     # isort
+    "UP",    # pyupgrade
+    "B",     # flake8-bugbear
+    "SIM",   # flake8-simplify
+    "ASYNC", # flake8-async
+    "RUF",   # Ruff-specific
+    "C4",    # flake8-comprehensions
+    "W",     # pycodestyle warnings
+    "TID",   # flake8-tidy-imports
+]
+ignore = [
+    "E501",   # 交给 formatter
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    "SIM108", # 强行要求三元表达式，agent 写的 if/else 往往更可读
+    "UP038",  # isinstance(x, (A, B)) 比 A | B 更快，别改
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+# all -> parents：包内相对导入是合理的，别拦
+ban-relative-imports = "parents"
+
+[tool.ruff.lint.per-file-ignores]
+# 测试里断言、裸 pytest.raises、嵌套 with 都是常态
+"tests/**/*.py" = ["B018", "B017", "SIM117", "E731"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---- ty ----
+# 说明：ty 0.0.77 共 130 条规则，其中 94 条默认是 error
+# (unresolved-reference / invalid-argument-type / call-non-callable /
+#  missing-argument / invalid-return-type / not-iterable / index-out-of-bounds …)。
+# 这里只列出需要"改变默认值"的规则，其余一律走默认，不去碰。
+
+[tool.ty.rules]
+# ===== 从默认 ignore / warn 提升为 error：这些都是实打实的 bug =====
+division-by-zero = "error"                  # ignore → error
+dynamic-function-decorator-return = "error" # ignore → error
+missing-type-argument = "error"             # ignore → error，裸 list/dict 不写参数
+unused-awaitable = "error"                  # warn → error，忘记 await 是 async 最隐蔽的 bug
+undefined-reveal = "error"                  # warn → error，reveal_type 调试残留
+unresolved-global = "error"                 # warn → error，global 声明了不存在的名字
+unsupported-base = "error"                  # warn → error，基类不合法
+invalid-enum-member-annotation = "error"    # warn → error
+mismatched-type-name = "error"              # warn → error，NewType/TypeAlias 名字写错
+redundant-cast = "error"                    # warn → error，cast 冗余说明类型假设已失效
+deprecated = "error"                        # warn → error，调用了废弃 API
+
+# ===== 抑制注释必须严格：否则 agent 会用 ignore 把报错抹平 =====
+blanket-ignore-comment = "error"      # 禁止裸 `# ty: ignore`
+unused-ignore-comment = "error"       # 无效抑制注释 → error
+unused-type-ignore-comment = "error"
+invalid-ignore-comment = "error"      # 语法写错 → error
+ignore-comment-unknown-rule = "error" # 编造规则名 → error
+
+# ===== 仅"已知高误报"降级为 warn（ty 官方文档明示这几条误报显著）=====
+possibly-unresolved-reference = "warn" # 分支里可能未定义
+possibly-missing-attribute = "warn"
+possibly-missing-import = "warn"
+unsound-assignment = "warn"
+unsound-return-statement = "warn"
+unsound-yield = "warn"
+unsupported-dynamic-base = "warn"
+useless-overload-body = "warn"
+ambiguous-protocol-member = "warn"
+
+# ===== 纯主观看法，直接关掉 =====
+missing-override-decorator = "ignore" # 强制要求 @override，太唠叨
+missing-direct-dependency = "ignore"  # preview 规则，误报多
+
+[tool.ty.analysis]
+# 三方库装了但无类型信息时报 unresolved-import（默认 error）——只放过测试目录
+allowed-unresolved-imports = ["tests.**"]
+
+[tool.ty.src]
+exclude = [".venv", "generated", "dist", "docs", ".opencode", "tests/fixtures"]
+
+[tool.ty.terminal]
+error-on-warning = false # 关键：否则 warn 也 exit 1，上面这套分级形同虚设
+
+# ---- pytest (anyio-style, precise) ----
+[tool.pytest]
+minversion = "9.0"
+addopts = [
+    "-rfE",
+    "--tb=short",
+    "--strict-config",
+    "--strict-markers",
+    "--import-mode=importlib",
+    "-p",
+    "no:asyncio",
+]
+testpaths = ["tests"]
+anyio_mode = "auto"
+# 20s 对 agent 环境（冷启动 + 首次 import）太紧，容易假失败
+timeout = "60"
+xfail_strict = true
+filterwarnings = [
+    "error",
+    # 三方库的 DeprecationWarning 不该让测试挂掉；自己代码的 UserWarning / RuntimeWarning 仍然报错
+    "default::DeprecationWarning",
+    "default::PendingDeprecationWarning",
+    "ignore::DeprecationWarning:google.genai.types",
+    "ignore:_UnionGenericAlias is deprecated:DeprecationWarning",
+    "ignore:datetime.datetime.utcnow\\(\\) is deprecated:DeprecationWarning",
+    "ignore:There is no current event loop:DeprecationWarning",
+]
+markers = [
+    "network: marks tests as requiring Internet access",
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
+
+# ---- datamodel-code-generator ----
+# 用法：uv run datamodel-codegen --input openapi.json --output src/pkg/models.py
+[tool.datamodel-codegen]
+input = "schema/schema.json"
+output = "packages/core/src/core/schema.py"
+input-file-type = "jsonschema"
+output-model-type = "pydantic_v2.BaseModel"
+target-python-version = "3.12"
+formatters = ["ruff-check", "ruff-format"]
+disable-timestamp = true                    # 关键：否则每次生成都产生无意义 diff
+use-standard-collections = true
+use-schema-description = true
+use-field-description = true
+use-double-quotes = true
+use-annotated = true
+field-constraints = true
+snake-case-field = true
+# enum-field-as-literal = true
+# ignore-enum-constraints = true

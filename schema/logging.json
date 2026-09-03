@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "logging.json",
+  "type": "object",
+  "properties": {
+    "level": {
+      "type": "string",
+      "enum": ["DEBUG", "INFO", "WARN", "ERROR"],
+      "default": "INFO"
+    },
+    "third_party": {
+      "type": "object",
+      "properties": {
+        "redirect": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "disabled": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

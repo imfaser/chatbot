@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schema.json",
+  "title": "Schema",
+  "type": "object",
+  "properties": {
+    "logging": {
+      "$ref": "logging.json"
+    },
+    "provider": {
+      "$ref": "provider.json"
+    }
+  },
+  "required": ["logging"]
+}

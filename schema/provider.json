@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "provider.json",
+
+  "type": "object",
+  "additionalProperties": { "$ref": "#/$defs/ProviderConfig" },
+  "$defs": {
+    "ProviderConfig": {
+      "type": "object",
+      "properties": {
+        "api_key": { "type": "string" },
+        "base_url": { "type": "string" },
+        "id": { "type": "string" }
+      },
+      "required": ["api_key", "base_url", "id"]
+    }
+  }
+}
