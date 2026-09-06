@@ -158,6 +158,23 @@ markers = [
 
 # ---- datamodel-code-generator ----
 # 用法：uv run datamodel-codegen --input openapi.json --output src/pkg/models.py
+# 输入是 schema/*.json（事实源）；输出 packages/core/src/core/schema.py 是生成物，禁止手改。
+# 改完 schema 必须重跑 uv run datamodel-codegen 并确认幂等（重跑无 diff），
+# 再 uv run ty check + uv run ruff check。
+# 下面每个开关都对应一个真实的 codegen 行为坑，改 schema 前先读：
+# - required + default：带 default 的字段绝不能进 required（strict-nullable 下生成
+#   `field: T = default` 无 `| None`）；无 default 的可选字段才生成 `T | None = None`。
+# - 别给数组 items 加约束（如 minLength）：codegen 会把它提升成多余的命名 RootModel。
+#   约束只放列表层（minItems），元素级业务校验留给以后的 Pydantic validator。
+# - 别用 "format": "uri"：codegen 会把字段改成 pydantic AnyUrl；用 "pattern": "^https?://"
+#   保持 str（本项目约定）。
+# - 配置对象加 additionalProperties: false（→ extra="forbid"，拼错即报错）；
+#   映射段（provider/harness）加 minProperties: 1 拒空 {}。
+# - 想生成可复用的命名枚举：把 enum 放进 $defs 并让数组 items 用 $ref 引它
+#   （生成共享 StrEnum，如 Modality）；不要内联 enum 在 items。
+# - 嵌套对象"缺省即默认"：default 加在内层字段上（如 modalities.input: ["text"]），
+#   别在外层对象加 default: {}（会生成难看的 Annotated[..., validate_default=True] = {}）。
+# - 每个 schema 文件的 $id 必须等于文件名。
 [tool.datamodel-codegen]
 input = "schema/schema.json"
 output = "packages/core/src/core/schema.py"

@@ -1,8 +1,13 @@
 {
-  // ===== DeepView 配置文件示例 (JSONC) =====
-  // 契约见 schema/schema.json 及其 $ref 的 logging/provider/harness/mcp 四个 schema。
-  // 复制为 config.jsonc 后按需修改；真实配置不入库（见 .gitignore）。
+  // ===== DeepView 配置文件示例 (JSONC) —— 也是配置格式的活文档 =====
+  // 契约/校验：schema/schema.json 及其 $ref 的 logging/provider/harness/mcp 四个 schema。
+  // 想弄懂某个字段的语义、枚举、默认、段间引用，先读本文件（字段注释即规格）。
+  // 用法：复制为 config.jsonc 后按需修改；真实配置不入库（见 .gitignore）。
   // 字段语义：带 default 的字段可省略；未给 default 且非 required 的可选字段省略后为 null。
+  // 装载（core/config.py AppConfig）：优先级 初始化参数 > 环境变量 > 本文件，各来源按段
+  // 深合并——文件与 CHATBOT_* 环境变量（值是该段 JSON）加起来齐全即可，env 覆盖同名键。
+  // 例：CHATBOT_PROVIDER='{"gpt-5": {"api_key": "...", ...}}' 可单独覆盖/追加 provider。
+  // 文件路径取环境变量 CONFIG_FILE（无前缀，独立于配置本身），缺省当前目录 config.jsonc。
 
   // ---- logging：必填段 ----
   "logging": {
@@ -16,30 +21,38 @@
   },
 
   // ---- provider：必填段（至少一个 provider）----
-  // 每个 provider 的 map key 是"本地句柄"：你自己起的短名，供 harness 等别处引用。
-  // 字段 id 是"发给上游的真实模型标识"，两者刻意分开 ——
-  // 在 OpenRouter 这类聚合平台，上游模型 id 本身就是 "厂商/模型"（如 deepseek/deepseek-v4-flash），
-  // 不适合直接当 map key 用；拆开后换上游只需改句柄指向、harness 引用处不动。
+  // 每个 provider 的 map key 是暴露给用户/前端的简洁模型标识（如 gpt-5、deepseek-v4-flash），
+  // harness 等处直接引用它。字段 id 是发给上游的真实完整模型串，二者刻意分开：
+  // OpenRouter 等聚合平台的上游 id 本身含厂商斜杠（如 deepseek/deepseek-v4-flash），
+  // 不宜直接当暴露给前端的 key；拆开后换上游只需改该条目的 base_url/id，前端引用处不动。
   "provider": {
-    "openai": {
+    "gpt-5": {
       "api_key": "sk-REPLACE_ME",
       "base_url": "https://api.openai.com/v1", // 须 http(s)://
-      "id": "gpt-5", // 上游模型标识，非本地引用名
-      "protocol": "openai-chat" // openai-chat | openai-response | anthropic
+      "id": "gpt-5", // 发给上游的完整模型标识
+      "protocol": "openai-chat", // openai-chat | openai-response | anthropic
+      // 模型能力声明：input/output 各列支持的模态（text/image/audio）。
+      // 缺省该字段或只写一边 = 未列出的方向按纯文本 text 处理。
+      "modalities": {
+        "input": ["text", "image"],
+        "output": ["text"]
+      }
     },
-    "anthropic": {
+    "claude-sonnet-4-20250514": {
       "api_key": "sk-ant-REPLACE_ME",
       "base_url": "https://api.anthropic.com",
       "id": "claude-sonnet-4-20250514",
-      "protocol": "anthropic"
+      "protocol": "anthropic",
+      "modalities": { "input": ["text", "image"], "output": ["text"] }
     },
-    "deepseek": { // 通过 OpenRouter 访问；map key 是本地句柄，id 才是上游全名
+    "deepseek-v4-flash": { // 经 OpenRouter 访问；key 是暴露给前端的名字，id 才是上游全名
       "api_key": "sk-or-REPLACE_ME",
       "base_url": "https://openrouter.ai/api/v1",
       "id": "deepseek/deepseek-v4-flash",
       "protocol": "openai-chat"
+      // 不写 modalities：文本模型，按 text 输入 / text 输出处理
     },
-    "ollama": {
+    "qwen3-8b": { // 本地 Ollama；key 不含冒号，id 按 Ollama 要求带冒号
       "api_key": "ollama", // 本地服务常用占位 key
       "base_url": "http://localhost:11434/v1", // http:// 同样合法（本地/内网服务）
       "id": "qwen3:8b",
@@ -48,14 +61,15 @@
   },
 
   // ---- harness：必填段（至少一个）----
-  // available_models / default_model 用 "<provider句柄>/<模型名>" 引用 provider；
-  // 句柄是上面的 map key（本地引用名），不是 provider.id。
+  // default_model / available_models 直接引用上面的 provider map key（即暴露给前端
+  // 的模型名），不拼接任何前缀。运行时应校验引用是否存在于 provider 段。
   "harness": {
     "code": {
-      "default_model": "openai/gpt-5",
+      "default_model": "gpt-5",
       "available_models": [
-        "openai/gpt-5",
-        "anthropic/claude-sonnet-4-20250514"
+        "gpt-5",
+        "claude-sonnet-4-20250514",
+        "deepseek-v4-flash"
       ],
       // thinking 可选：enabled 默认 true，effort 默认 medium
       "thinking": { "enabled": true, "effort": "max" } // effort: low|medium|high|max
