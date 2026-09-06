@@ -130,6 +130,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-mock" },
     { name = "pytest-timeout" },
+    { name = "python-dotenv" },
     { name = "ruff" },
     { name = "ty" },
 ]
@@ -141,6 +142,7 @@ test = [
     { name = "pytest" },
     { name = "pytest-mock" },
     { name = "pytest-timeout" },
+    { name = "python-dotenv" },
 ]
 typecheck = [
     { name = "ty" },
@@ -163,6 +165,7 @@ dev = [
     { name = "pytest", specifier = ">=9.0" },
     { name = "pytest-mock", specifier = ">=3.14" },
     { name = "pytest-timeout", specifier = ">=2.4.0" },
+    { name = "python-dotenv", specifier = ">=1.2.3" },
     { name = "ruff", specifier = ">=0.9" },
     { name = "ty", specifier = ">=0.0.72" },
 ]
@@ -172,6 +175,7 @@ test = [
     { name = "pytest", specifier = ">=9.0" },
     { name = "pytest-mock", specifier = ">=3.14" },
     { name = "pytest-timeout", specifier = ">=2.4.0" },
+    { name = "python-dotenv", specifier = ">=1.2.3" },
 ]
 typecheck = [{ name = "ty", specifier = ">=0.0.72" }]
 

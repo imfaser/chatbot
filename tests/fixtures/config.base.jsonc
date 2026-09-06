@@ -1,0 +1,29 @@
+{
+  "logging": {
+    "level": "INFO",
+    "third_party": { "redirect": ["httpx"], "disabled": ["boto3"] }
+  },
+  "provider": {
+    "cfg-a": {
+      "api_key": "file-key-a",
+      "base_url": "https://file.test/v1",
+      "id": "file-model-a",
+      "protocol": "openai-chat",
+      "modalities": { "input": ["text", "image"], "output": ["text"] }
+    }
+  },
+  "harness": {
+    "cfg-h": {
+      "default_model": "cfg-a",
+      "available_models": ["cfg-a"],
+      "thinking": { "enabled": true, "effort": "high" }
+    }
+  },
+  "mcp": {
+    "cfg-mcp": {
+      "type": "remote",
+      "url": "https://mcp.test/remote",
+      "enabled": true
+    }
+  }
+}

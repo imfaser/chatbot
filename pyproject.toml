@@ -22,7 +22,13 @@ default = true
 [dependency-groups]
 lint = ["ruff>=0.9"]
 typecheck = ["ty>=0.0.72"]
-test = ["pytest>=9.0", "pytest-mock>=3.14", "pytest-timeout>=2.4.0", "anyio>=4"]
+test = [
+    "pytest>=9.0",
+    "pytest-mock>=3.14",
+    "pytest-timeout>=2.4.0",
+    "anyio>=4",
+    "python-dotenv>=1.2.3",
+]
 # ruff extra: 用 ruff-format 代替默认的 black，和项目 formatter 保持一致
 # 需要解析远程 $ref 时再加 http;需要 GraphQL / protobuf 时再加 graphql / protobuf
 codegen = ["datamodel-code-generator[ruff]>=0.70.0"]
