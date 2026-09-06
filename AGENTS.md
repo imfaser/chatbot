@@ -18,12 +18,13 @@ Codegraph indexes this codebase (the index lives one level up at `/workspace/age
 
 ## Where the format is documented
 
-- `schema/schema.json` composes the file: `$ref`s `logging.json` / `provider.json` / `harness.json` / `mcp.json`; the last three are maps of name → config whose entry models live in each file's `$defs`. `logging`/`provider`/`harness` are required sections; `mcp` is the only optional one.
+- `schema/schema.json` composes the file: `$ref`s `logging.json` / `provider.json` / `harness.json` / `mcp.json` / `telemetry.json`; the map-style ones (`provider` / `harness` / `mcp`) hold name → config whose entry models live in each file's `$defs`. `logging`/`provider`/`harness` are required sections; `mcp` and `telemetry` are optional.
 - `config.example.jsonc` is the **living spec of the config format** (field meanings, enums, defaults, cross-references). Read it before changing schema or writing config — keep it in sync when the format changes. Real user config is `config.jsonc` (git-ignored).
 
 ## Coding conventions
 
 - Docstrings/class docs follow the **Google style, written in Chinese**: one-line summary first, then sectioned `Args:` / `Returns:` / `Raises:` / `Examples:` (only the sections that apply) — what it does + params, not how it works internally (no mechanism narration, no config-detail dump). See the `calculate_discount` reference docstring.
+- **Never use Chinese full-width punctuation in code.** Docstrings/comments/string literals use half-width punctuation only: `，`→`, `, `。`→`. `, `：`→`: `, `；`→`; `, `、`→`, `, `（`/`）`→`(`/`)`, `“”`/`‘’`→`"`/`'`. Ruff enforces this via RUF001/002/003 — keep those rules enabled and write confusable-free text.
 - Write code that is **easy to change and easy to test**: prefer pure functions with explicit parameters over hidden global/env state; keep env lookup and side effects at the thinnest outer boundary. (Config example: `load_config_file(path)` takes the path; `CONFIG_FILE` env resolution lives in `settings_customise_sources`.)
 - **No module-level global variables/constants for values reused inside functions** — they make functions untestable and couples call sites. Repeated-use functions take parameters instead (defaults are fine as parameter defaults, not hidden globals).
 - Runtime config loader is `packages/core/src/core/config.py` (`AppConfig`), embedding the generated schema models — not re-declaring the shape. Load priority: init kwargs > env (`CHATBOT_` prefix) > `config.jsonc`; sources **deep-merge per section**, so file + env only need to be complete together. Config file path: `CONFIG_FILE` env (no prefix, independent) or default `config.jsonc`; parsed as JSONC via `json5`. `ConfigSchema` remains the file-format contract.

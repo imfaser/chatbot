@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schema.json",
   "title": "ConfigSchema",
-  "description": "配置文件的 JSON Schema 结构契约：logging、provider、harness 为必填段（均不得为空映射），mcp 为可选段（出现时不得为空映射）。运行时装载由 config.py 的 pydantic-settings AppConfig 负责。",
+  "description": "配置文件的 JSON Schema 结构契约: logging, provider, harness 为必填段(均不得为空映射), mcp 为可选段(出现时不得为空映射). 运行时装载由 config.py 的 pydantic-settings AppConfig 负责.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -17,6 +17,9 @@
     },
     "mcp": {
       "$ref": "mcp.json"
+    },
+    "telemetry": {
+      "$ref": "telemetry.json"
     }
   },
   "required": ["logging", "provider", "harness"]

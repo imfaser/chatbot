@@ -114,6 +114,23 @@ class McpConfig(RootModel[McpLocalConfig | McpRemoteConfig]):
     root: Annotated[McpLocalConfig | McpRemoteConfig, Field(discriminator="type")]
 
 
+class TelemetryProtocol(StrEnum):
+    grpc = "grpc"
+    http_protobuf = "http/protobuf"
+
+
+class Phoenix(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    project_name: str = "deepview"
+    protocol: TelemetryProtocol = TelemetryProtocol.http_protobuf
+    endpoint: str | None = None
+    api_key: str | None = None
+    headers: dict[str, str] = {}
+    batch: bool = True
+
+
 class Provider(RootModel[dict[str, ProviderConfig]]):
     root: Annotated[dict[str, ProviderConfig], Field(min_length=1)]
 
@@ -126,9 +143,17 @@ class Mcp(RootModel[dict[str, McpConfig]]):
     root: Annotated[dict[str, McpConfig], Field(min_length=1)]
 
 
+class Telemetry(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    backend: Literal["phoenix"] | None = None
+    phoenix: Phoenix | None = None
+
+
 class ConfigSchema(BaseModel):
     """
-    配置文件的 JSON Schema 结构契约：logging、provider、harness 为必填段（均不得为空映射），mcp 为可选段（出现时不得为空映射）。运行时装载由 config.py 的 pydantic-settings AppConfig 负责。
+    配置文件的 JSON Schema 结构契约: logging, provider, harness 为必填段(均不得为空映射), mcp 为可选段(出现时不得为空映射). 运行时装载由 config.py 的 pydantic-settings AppConfig 负责.
     """
 
     model_config = ConfigDict(
@@ -138,3 +163,4 @@ class ConfigSchema(BaseModel):
     provider: Provider
     harness: Harness
     mcp: Mcp | None = None
+    telemetry: Telemetry | None = None

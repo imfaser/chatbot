@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "telemetry.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "backend": {
+      "type": "string",
+      "enum": ["phoenix"]
+    },
+    "phoenix": {
+      "$ref": "#/$defs/Phoenix"
+    }
+  },
+  "$defs": {
+    "TelemetryProtocol": {
+      "type": "string",
+      "enum": ["grpc", "http/protobuf"]
+    },
+    "Phoenix": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "project_name": {
+          "type": "string",
+          "default": "deepview"
+        },
+        "protocol": {
+          "$ref": "#/$defs/TelemetryProtocol",
+          "default": "http/protobuf"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "api_key": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "batch": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  }
+}

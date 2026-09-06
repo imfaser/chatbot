@@ -1,0 +1,15 @@
+[project]
+name = "telemetry"
+version = "0.1.0"
+description = "链路追踪后端抽象与 Phoenix 实现"
+requires-python = ">=3.14"
+dependencies = [
+    "core",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+core = { workspace = true }

@@ -1,6 +1,6 @@
 {
   // ===== DeepView 配置文件示例 (JSONC) —— 也是配置格式的活文档 =====
-  // 契约/校验：schema/schema.json 及其 $ref 的 logging/provider/harness/mcp 四个 schema。
+  // 契约/校验：schema/schema.json 及其 $ref 的 logging/provider/harness/mcp/telemetry 五个 schema。
   // 想弄懂某个字段的语义、枚举、默认、段间引用，先读本文件（字段注释即规格）。
   // 用法：复制为 config.jsonc 后按需修改；真实配置不入库（见 .gitignore）。
   // 字段语义：带 default 的字段可省略；未给 default 且非 required 的可选字段省略后为 null。
@@ -93,6 +93,27 @@
       "url": "https://api.githubcopilot.com/mcp/",
       "headers": { "Authorization": "Bearer ghp_REPLACE_ME" },
       "enabled": true
+    }
+  },
+
+  // ---- telemetry：可选段；缺省整段 = 不启用任何链路追踪 ----
+  // backend 单选当前唯一候选 phoenix；backend 非 null 时必须提供同名子段配置。
+  // 用法：复制本地/云端 Phoenix 的连接信息到 "phoenix"，其余字段缺省即可。
+  "telemetry": {
+    "backend": "phoenix",
+    "phoenix": {
+      // Phoenix 项目名：决定 span 归到哪个 project（默认 "deepview"）
+      "project_name": "deepview",
+      // 上报协议：grpc | http/protobuf（默认 http/protobuf）
+      "protocol": "http/protobuf",
+      // collector endpoint：缺省时由 phoenix.otel 按协议推断（本地默认 http://localhost:6006 / grpc 4317）
+      "endpoint": "http://localhost:6006/v1/traces",
+      // Phoenix Cloud 鉴权：提供时自动加 Authorization: Bearer <api_key>
+      "api_key": null,
+      // 附加请求头，逐项透传给 collector（如自定义鉴权头）
+      "headers": {},
+      // true = BatchSpanProcessor（批量，生产推荐）；false = SimpleSpanProcessor
+      "batch": true
     }
   }
 }

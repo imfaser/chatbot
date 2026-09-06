@@ -9,12 +9,16 @@ dependencies = [
     "pydantic>=2.13.5",
     "pydantic-settings>=2.11",
     "server",
+    "telemetry",
+    "arize-phoenix-otel>=0.16",
+    "openinference-instrumentation-pydantic-ai[instruments]>=0.1.25",
 ]
 [tool.uv.workspace]
 members = ["packages/*", "server"]
 [tool.uv.sources]
 core = { workspace = true }
 server = { workspace = true }
+telemetry = { workspace = true }
 [[tool.uv.index]]
 url = "https://mirrors.aliyun.com/pypi/simple/"
 default = true
@@ -60,9 +64,6 @@ extend-select = [
 ]
 ignore = [
     "E501",   # 交给 formatter
-    "RUF001",
-    "RUF002",
-    "RUF003",
     "SIM108", # 强行要求三元表达式，agent 写的 if/else 往往更可读
     "UP038",  # isinstance(x, (A, B)) 比 A | B 更快，别改
 ]
