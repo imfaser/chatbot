@@ -4,15 +4,21 @@
 
   "type": "object",
   "additionalProperties": { "$ref": "#/$defs/ProviderConfig" },
+  "minProperties": 1,
   "$defs": {
     "ProviderConfig": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "api_key": { "type": "string" },
-        "base_url": { "type": "string" },
-        "id": { "type": "string" }
+        "api_key": { "type": "string", "minLength": 1 },
+        "base_url": { "type": "string", "minLength": 1, "pattern": "^https?://" },
+        "id": { "type": "string" },
+        "protocol": {
+          "type": "string",
+          "enum": ["openai-chat", "openai-response", "anthropic"]
+        }
       },
-      "required": ["api_key", "base_url", "id"]
+      "required": ["api_key", "base_url", "id", "protocol"]
     }
   }
 }

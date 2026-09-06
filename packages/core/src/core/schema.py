@@ -4,37 +4,122 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class Level(StrEnum):
     debug = "DEBUG"
     info = "INFO"
-    warn = "WARN"
+    warning = "WARNING"
     error = "ERROR"
+    critical = "CRITICAL"
 
 
 class ThirdParty(BaseModel):
-    redirect: list[str] | None = None
-    disabled: list[str] | None = None
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    redirect: list[str] = []
+    disabled: list[str] = []
 
 
 class Logging(BaseModel):
-    level: Level | None = "INFO"
-    third_party: ThirdParty | None = None
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    level: Level = Level.info
+    third_party: ThirdParty
+
+
+class Protocol(StrEnum):
+    openai_chat = "openai-chat"
+    openai_response = "openai-response"
+    anthropic = "anthropic"
 
 
 class ProviderConfig(BaseModel):
-    api_key: str
-    base_url: str
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    api_key: Annotated[str, Field(min_length=1)]
+    base_url: Annotated[str, Field(min_length=1, pattern="^https?://")]
     id: str
+    protocol: Protocol
+
+
+class Effort(StrEnum):
+    low = "low"
+    medium = "medium"
+    high = "high"
+    max = "max"
+
+
+class Thinking(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    enabled: bool = True
+    effort: Effort = Effort.medium
+
+
+class HarnessConfig(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    default_model: str
+    available_models: Annotated[list[str], Field(min_length=1)]
+    thinking: Thinking | None = None
+
+
+class McpLocalConfig(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Literal["local"]
+    command: Annotated[str, Field(min_length=1)]
+    args: list[str] | None = None
+    env: dict[str, str] | None = None
+    cwd: str | None = None
+    enabled: bool = True
+
+
+class McpRemoteConfig(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Literal["remote"]
+    url: Annotated[str, Field(pattern="^https?://")]
+    headers: dict[str, str] | None = None
+    enabled: bool = True
+
+
+class McpConfig(RootModel[McpLocalConfig | McpRemoteConfig]):
+    root: Annotated[McpLocalConfig | McpRemoteConfig, Field(discriminator="type")]
 
 
 class Provider(RootModel[dict[str, ProviderConfig]]):
-    root: dict[str, ProviderConfig]
+    root: Annotated[dict[str, ProviderConfig], Field(min_length=1)]
 
 
-class Schema(BaseModel):
+class Harness(RootModel[dict[str, HarnessConfig]]):
+    root: Annotated[dict[str, HarnessConfig], Field(min_length=1)]
+
+
+class Mcp(RootModel[dict[str, McpConfig]]):
+    root: Annotated[dict[str, McpConfig], Field(min_length=1)]
+
+
+class ConfigSchema(BaseModel):
+    """
+    配置文件的 JSON Schema 结构契约：logging、provider、harness 为必填段（均不得为空映射），mcp 为可选段（出现时不得为空映射）。运行时装载由 config.py 的 pydantic-settings AppConfig 负责。
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
     logging: Logging
-    provider: Provider | None = None
+    provider: Provider
+    harness: Harness
+    mcp: Mcp | None = None

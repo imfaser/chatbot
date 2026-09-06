@@ -2,24 +2,41 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "logging.json",
   "type": "object",
+  "additionalProperties": false,
   "properties": {
     "level": {
       "type": "string",
-      "enum": ["DEBUG", "INFO", "WARN", "ERROR"],
+      "enum": [
+        "DEBUG",
+        "INFO",
+        "WARNING",
+        "ERROR",
+        "CRITICAL"
+      ],
       "default": "INFO"
     },
     "third_party": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "redirect": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          },
+          "default": []
         },
         "disabled": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          },
+          "default": []
         }
       }
     }
-  }
+  },
+  "required": [
+    "third_party"
+  ]
 }

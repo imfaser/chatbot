@@ -1,0 +1,72 @@
+{
+  // ===== DeepView 配置文件示例 (JSONC) =====
+  // 契约见 schema/schema.json 及其 $ref 的 logging/provider/harness/mcp 四个 schema。
+  // 复制为 config.jsonc 后按需修改；真实配置不入库（见 .gitignore）。
+  // 字段语义：带 default 的字段可省略；未给 default 且非 required 的可选字段省略后为 null。
+
+  // ---- logging：必填段 ----
+  "logging": {
+    // 全局日志级别，取标准 Python logging 名（默认 INFO）
+    "level": "INFO",
+    // 第三方库日志治理（必填；redirect/disabled 默认 []，可省略）
+    "third_party": {
+      "redirect": ["httpx", "httpcore"], // 把这些库的日志重定向到本项目 logger
+      "disabled": []                     // 静音某些库的日志
+    }
+  },
+
+  // ---- provider：必填段（至少一个 provider；名称任意，作为引用句柄）----
+  "provider": {
+    "openai": {
+      "api_key": "sk-REPLACE_ME",
+      "base_url": "https://api.openai.com/v1", // 须 http(s)://
+      "id": "gpt-5",
+      "protocol": "openai-chat" // openai-chat | openai-response | anthropic
+    },
+    "anthropic": {
+      "api_key": "sk-ant-REPLACE_ME",
+      "base_url": "https://api.anthropic.com",
+      "id": "claude-sonnet-4-20250514",
+      "protocol": "anthropic"
+    },
+    "ollama": {
+      "api_key": "ollama", // 本地服务常用占位 key
+      "base_url": "http://localhost:11434/v1", // http:// 同样合法（本地/内网服务）
+      "id": "qwen3:8b",
+      "protocol": "openai-chat"
+    }
+  },
+
+  // ---- harness：必填段（至少一个）----
+  "harness": {
+    "code": {
+      "default_model": "openai/gpt-5", // 形如 <provider句柄>/<模型名>，须在 available_models 内
+      "available_models": [
+        "openai/gpt-5",
+        "anthropic/claude-sonnet-4-20250514"
+      ],
+      // thinking 可选：enabled 默认 true，effort 默认 medium
+      "thinking": { "enabled": true, "effort": "max" } // effort: low|medium|high|max
+    }
+  },
+
+  // ---- mcp：唯一可选段；出现时不得为空 ----
+  // 每个 server 按 type 判别：local = 本地子进程 (stdio)，remote = 远端 HTTP(S) endpoint
+  "mcp": {
+    // 本地 stdio server：command 必填，args/env/cwd 可选
+    "filesystem": {
+      "type": "local",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/tmp"],
+      "env": { "DEBUG": "1" }, // 可选：注入子进程环境变量
+      "enabled": true           // 可选，默认 true
+    },
+    // 远端 HTTP/SSE server：url 必填，headers 可选
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": { "Authorization": "Bearer ghp_REPLACE_ME" },
+      "enabled": true
+    }
+  }
+}

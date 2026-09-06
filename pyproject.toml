@@ -171,5 +171,14 @@ use-double-quotes = true
 use-annotated = true
 field-constraints = true
 snake-case-field = true
-# enum-field-as-literal = true
+# 配了 default 的字段不生成 `| None`：语义是"构造后必有值"（如 level: Level = Level.info）
+# 只有真正没给默认值的可选字段才保留 `x: T | None = None`
+strict-nullable = true
+# 把 enum 字段的默认值渲染成枚举成员（如 Level.INFO）而不是裸字符串：
+# 裸字符串既让 ty 报 invalid-assignment，运行时默认值也会退化成 str 而非枚举
+deserialize-default-values = ["enum"]
+# 单值 enum 转成 Literal（如 mcp 各分支的 type: Literal["local"]），否则会产生
+# 无用的 Type1(StrEnum) 死代码。值为 "one" 而非 "all"：all 会把多值的
+# Level/Protocol/Effort StrEnum 也塌缩成 Literal，破坏设计。
+enum-field-as-literal = "one"
 # ignore-enum-constraints = true

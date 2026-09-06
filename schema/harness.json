@@ -1,0 +1,51 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "harness.json",
+    "type": "object",
+    "additionalProperties": {
+        "$ref": "#/$defs/HarnessConfig"
+    },
+    "minProperties": 1,
+    "$defs": {
+        "HarnessConfig": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "default_model": {
+                    "type": "string"
+                },
+                "available_models": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "minItems": 1
+                },
+                "thinking": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "enabled": {
+                            "type": "boolean",
+                            "default": true
+                        },
+                        "effort": {
+                            "type": "string",
+                            "default": "medium",
+                            "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "max"
+                            ]
+                        }
+                    }
+                }
+            },
+            "required": [
+                "default_model",
+                "available_models"
+            ]
+        }
+    }
+}

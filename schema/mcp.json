@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mcp.json",
+  "type": "object",
+  "additionalProperties": { "$ref": "#/$defs/McpConfig" },
+  "minProperties": 1,
+  "$defs": {
+    "McpLocalConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["local"]
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": ["type", "command"]
+    },
+    "McpRemoteConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["remote"]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": ["type", "url"]
+    },
+    "McpConfig": {
+      "oneOf": [
+        { "$ref": "#/$defs/McpLocalConfig" },
+        { "$ref": "#/$defs/McpRemoteConfig" }
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      }
+    }
+  }
+}
