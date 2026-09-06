@@ -23,7 +23,7 @@ Codegraph indexes this codebase (the index lives one level up at `/workspace/age
 
 ## Coding conventions
 
-- Docstrings/class docs say **what it does + params**, in one line — not how it works internally (no mechanism narration, no config-detail dump). Keep them terse; mechanisms live in inline code comments when needed.
+- Docstrings/class docs follow the **Google style, written in Chinese**: one-line summary first, then sectioned `Args:` / `Returns:` / `Raises:` / `Examples:` (only the sections that apply) — what it does + params, not how it works internally (no mechanism narration, no config-detail dump). See the `calculate_discount` reference docstring.
 - Write code that is **easy to change and easy to test**: prefer pure functions with explicit parameters over hidden global/env state; keep env lookup and side effects at the thinnest outer boundary. (Config example: `load_config_file(path)` takes the path; `CONFIG_FILE` env resolution lives in `settings_customise_sources`.)
 - **No module-level global variables/constants for values reused inside functions** — they make functions untestable and couples call sites. Repeated-use functions take parameters instead (defaults are fine as parameter defaults, not hidden globals).
 - Runtime config loader is `packages/core/src/core/config.py` (`AppConfig`), embedding the generated schema models — not re-declaring the shape. Load priority: init kwargs > env (`CHATBOT_` prefix) > `config.jsonc`; sources **deep-merge per section**, so file + env only need to be complete together. Config file path: `CONFIG_FILE` env (no prefix, independent) or default `config.jsonc`; parsed as JSONC via `json5`. `ConfigSchema` remains the file-format contract.
