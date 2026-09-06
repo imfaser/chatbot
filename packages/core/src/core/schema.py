@@ -33,10 +33,24 @@ class Logging(BaseModel):
     third_party: ThirdParty
 
 
+class Modality(StrEnum):
+    text = "text"
+    image = "image"
+    audio = "audio"
+
+
 class Protocol(StrEnum):
     openai_chat = "openai-chat"
     openai_response = "openai-response"
     anthropic = "anthropic"
+
+
+class Modalities(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    input: Annotated[list[Modality], Field(min_length=1)] = [Modality.text]
+    output: Annotated[list[Modality], Field(min_length=1)] = [Modality.text]
 
 
 class ProviderConfig(BaseModel):
@@ -47,6 +61,7 @@ class ProviderConfig(BaseModel):
     base_url: Annotated[str, Field(min_length=1, pattern="^https?://")]
     id: str
     protocol: Protocol
+    modalities: Modalities | None = None
 
 
 class Effort(StrEnum):

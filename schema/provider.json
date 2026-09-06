@@ -6,6 +6,10 @@
   "additionalProperties": { "$ref": "#/$defs/ProviderConfig" },
   "minProperties": 1,
   "$defs": {
+    "Modality": {
+      "type": "string",
+      "enum": ["text", "image", "audio"]
+    },
     "ProviderConfig": {
       "type": "object",
       "additionalProperties": false,
@@ -16,6 +20,26 @@
         "protocol": {
           "type": "string",
           "enum": ["openai-chat", "openai-response", "anthropic"]
+        },
+        "modalities": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Modality" },
+              "minItems": 1,
+              "uniqueItems": true,
+              "default": ["text"]
+            },
+            "output": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/Modality" },
+              "minItems": 1,
+              "uniqueItems": true,
+              "default": ["text"]
+            }
+          }
         }
       },
       "required": ["api_key", "base_url", "id", "protocol"]
