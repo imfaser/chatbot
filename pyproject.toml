@@ -5,7 +5,9 @@ description = "DeepView workspace root"
 requires-python = ">=3.14"
 dependencies = [
     "core",
+    "json5>=0.15.0",
     "pydantic>=2.13.5",
+    "pydantic-settings>=2.11",
     "server",
 ]
 [tool.uv.workspace]
