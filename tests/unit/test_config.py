@@ -79,7 +79,7 @@ def test_env_loaded_via_dotenv_overrides_file(
     assert h.thinking is not None and h.thinking.effort.value == "high"
     # env 整段 harness 无 capabilities → 文件 cfg-h.capabilities 保留(深合并)
     assert h.capabilities is not None and len(h.capabilities) == 1
-    assert h.capabilities[0].root.type == "instrumentation"
+    assert h.capabilities[0].root.capability == "instrumentation"
 
 
 def test_env_adds_provider_key_file_keeps_others(clean_env: None) -> None:
@@ -112,7 +112,7 @@ def test_harness_capabilities_loads_with_defaults(clean_env: None) -> None:
     caps = cfg.harness.root["cfg-h"].capabilities
     assert caps is not None and len(caps) == 1
     inst = caps[0].root
-    assert inst.type == "instrumentation"
+    assert inst.capability == "instrumentation"
     assert inst.include_content is True
     assert inst.include_binary_content is True
     assert inst.version == 5
@@ -130,7 +130,7 @@ def test_capability_unknown_type_rejected(clean_env: None) -> None:
     os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
     os.environ["CHATBOT_HARNESS"] = (
         '{"cfg-h":{"default_model":"cfg-a","available_models":["cfg-a"],'
-        '"capabilities":[{"type":"websearch"}]}}'
+        '"capabilities":[{"capability":"websearch"}]}}'
     )
     with pytest.raises(ValidationError):
         AppConfig()
@@ -141,7 +141,7 @@ def test_capability_unknown_field_rejected(clean_env: None) -> None:
     os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
     os.environ["CHATBOT_HARNESS"] = (
         '{"cfg-h":{"default_model":"cfg-a","available_models":["cfg-a"],'
-        '"capabilities":[{"type":"instrumentation","content":true}]}}'
+        '"capabilities":[{"capability":"instrumentation","content":true}]}}'
     )
     with pytest.raises(ValidationError):
         AppConfig()
@@ -152,7 +152,7 @@ def test_capability_version_out_of_range_rejected(clean_env: None) -> None:
     os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
     os.environ["CHATBOT_HARNESS"] = (
         '{"cfg-h":{"default_model":"cfg-a","available_models":["cfg-a"],'
-        '"capabilities":[{"type":"instrumentation","version":7}]}}'
+        '"capabilities":[{"capability":"instrumentation","version":7}]}}'
     )
     with pytest.raises(ValidationError):
         AppConfig()

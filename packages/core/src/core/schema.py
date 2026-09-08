@@ -83,7 +83,7 @@ class InstrumentationCapability(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    type: Literal["instrumentation"]
+    capability: Literal["instrumentation"]
     include_content: bool = True
     include_binary_content: bool = True
     version: Annotated[int, Field(ge=2, le=6)] = 5
@@ -137,7 +137,7 @@ class Provider(RootModel[dict[str, ProviderConfig]]):
 
 
 class CapabilityConfig(RootModel[InstrumentationCapability]):
-    root: Annotated[InstrumentationCapability, Field(discriminator="type")]
+    root: Annotated[InstrumentationCapability, Field(discriminator="capability")]
 
 
 class Mcp(RootModel[dict[str, McpConfig]]):

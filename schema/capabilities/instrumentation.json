@@ -6,7 +6,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "type": {
+        "capability": {
           "type": "string",
           "enum": ["instrumentation"]
         },
@@ -14,7 +14,7 @@
         "include_binary_content": { "type": "boolean", "default": true },
         "version": { "type": "integer", "minimum": 2, "maximum": 6, "default": 5 }
       },
-      "required": ["type"]
+      "required": ["capability"]
     }
   }
 }
