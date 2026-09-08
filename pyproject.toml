@@ -182,6 +182,10 @@ markers = [
 # - 嵌套对象"缺省即默认"：default 加在内层字段上（如 modalities.input: ["text"]），
 #   别在外层对象加 default: {}（会生成难看的 Annotated[..., validate_default=True] = {}）。
 # - 每个 schema 文件的 $id 必须等于文件名。
+# - 跨文件 $ref 必须带 fragment 直指目标 $defs（如 capabilities/instrumentation.json
+#   #/$defs/InstrumentationCapability）：整文件引用会被提升成多余的命名 RootModel 包一层。
+# - 能力定义独立成文件: schema/capabilities/<name>.json 只放该能力分支的 $defs,
+#   harness 段判别式 union 用带 fragment 的 $ref 登记; 加能力 = 加文件 + union 加一行。
 [tool.datamodel-codegen]
 input = "schema/schema.json"
 output = "packages/core/src/core/schema.py"

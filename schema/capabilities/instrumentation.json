@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "capabilities/instrumentation.json",
+  "$defs": {
+    "InstrumentationCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["instrumentation"]
+        },
+        "include_content": { "type": "boolean", "default": true },
+        "include_binary_content": { "type": "boolean", "default": true },
+        "version": { "type": "integer", "minimum": 2, "maximum": 6, "default": 5 }
+      },
+      "required": ["type"]
+    }
+  }
+}

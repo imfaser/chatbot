@@ -56,41 +56,12 @@
         "CapabilityConfig": {
             "oneOf": [
                 {
-                    "$ref": "#/$defs/InstrumentationCapability"
+                    "$ref": "capabilities/instrumentation.json#/$defs/InstrumentationCapability"
                 }
             ],
             "discriminator": {
                 "propertyName": "type"
             }
-        },
-        "InstrumentationCapability": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-                "type": {
-                    "type": "string",
-                    "enum": [
-                        "instrumentation"
-                    ]
-                },
-                "include_content": {
-                    "type": "boolean",
-                    "default": true
-                },
-                "include_binary_content": {
-                    "type": "boolean",
-                    "default": true
-                },
-                "version": {
-                    "type": "integer",
-                    "minimum": 2,
-                    "maximum": 6,
-                    "default": 5
-                }
-            },
-            "required": [
-                "type"
-            ]
         }
     }
 }
