@@ -17,6 +17,7 @@ import pytest
 from core.config import AppConfig, load_config_file
 from core.schema import Level
 from dotenv import dotenv_values
+from pydantic import ValidationError
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 CONFIG_JSONC = FIXTURES / "config.base.jsonc"
@@ -76,6 +77,9 @@ def test_env_loaded_via_dotenv_overrides_file(
     h = cfg.harness.root["cfg-h"]
     assert h.default_model == "cfg-a"
     assert h.thinking is not None and h.thinking.effort.value == "high"
+    # env 整段 harness 无 capabilities → 文件 cfg-h.capabilities 保留(深合并)
+    assert h.capabilities is not None and len(h.capabilities) == 1
+    assert h.capabilities[0].root.type == "instrumentation"
 
 
 def test_env_adds_provider_key_file_keeps_others(clean_env: None) -> None:
@@ -98,4 +102,57 @@ def test_missing_config_file_and_env_raises(clean_env: None) -> None:
     """CONFIG_FILE 指向不存在路径 + 无 env → 必填段缺失, 校验失败(fail-fast)."""
     os.environ["CONFIG_FILE"] = str(FIXTURES / "nope.jsonc")
     with pytest.raises(Exception, match=r"logging|provider|harness"):
+        AppConfig()
+
+
+def test_harness_capabilities_loads_with_defaults(clean_env: None) -> None:
+    """声明 capabilities 的 harness 装载成功, 判别 type + 缺省参数取默认值."""
+    os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
+    cfg = AppConfig()
+    caps = cfg.harness.root["cfg-h"].capabilities
+    assert caps is not None and len(caps) == 1
+    inst = caps[0].root
+    assert inst.type == "instrumentation"
+    assert inst.include_content is True
+    assert inst.include_binary_content is True
+    assert inst.version == 5
+
+
+def test_harness_without_capabilities_is_none(clean_env: None) -> None:
+    """未声明 capabilities 的 harness 装载后该字段为 None(视为无额外能力)."""
+    os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
+    cfg = AppConfig()
+    assert cfg.harness.root["cfg-h-plain"].capabilities is None
+
+
+def test_capability_unknown_type_rejected(clean_env: None) -> None:
+    """env 注入未知能力 type → 闭集校验失败, fail-fast."""
+    os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
+    os.environ["CHATBOT_HARNESS"] = (
+        '{"cfg-h":{"default_model":"cfg-a","available_models":["cfg-a"],'
+        '"capabilities":[{"type":"websearch"}]}}'
+    )
+    with pytest.raises(ValidationError):
+        AppConfig()
+
+
+def test_capability_unknown_field_rejected(clean_env: None) -> None:
+    """env 注入能力不认识的参数字段(拼错)→ extra=forbid 拒绝, fail-fast."""
+    os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
+    os.environ["CHATBOT_HARNESS"] = (
+        '{"cfg-h":{"default_model":"cfg-a","available_models":["cfg-a"],'
+        '"capabilities":[{"type":"instrumentation","content":true}]}}'
+    )
+    with pytest.raises(ValidationError):
+        AppConfig()
+
+
+def test_capability_version_out_of_range_rejected(clean_env: None) -> None:
+    """env 注入越界 version → 取值范围校验失败, fail-fast."""
+    os.environ["CONFIG_FILE"] = str(CONFIG_JSONC)
+    os.environ["CHATBOT_HARNESS"] = (
+        '{"cfg-h":{"default_model":"cfg-a","available_models":["cfg-a"],'
+        '"capabilities":[{"type":"instrumentation","version":7}]}}'
+    )
+    with pytest.raises(ValidationError):
         AppConfig()

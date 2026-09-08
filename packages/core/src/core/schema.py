@@ -79,13 +79,14 @@ class Thinking(BaseModel):
     effort: Effort = Effort.medium
 
 
-class HarnessConfig(BaseModel):
+class InstrumentationCapability(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    default_model: str
-    available_models: Annotated[list[str], Field(min_length=1)]
-    thinking: Thinking | None = None
+    type: Literal["instrumentation"]
+    include_content: bool = True
+    include_binary_content: bool = True
+    version: Annotated[int, Field(ge=2, le=6)] = 5
 
 
 class McpLocalConfig(BaseModel):
@@ -135,8 +136,8 @@ class Provider(RootModel[dict[str, ProviderConfig]]):
     root: Annotated[dict[str, ProviderConfig], Field(min_length=1)]
 
 
-class Harness(RootModel[dict[str, HarnessConfig]]):
-    root: Annotated[dict[str, HarnessConfig], Field(min_length=1)]
+class CapabilityConfig(RootModel[InstrumentationCapability]):
+    root: Annotated[InstrumentationCapability, Field(discriminator="type")]
 
 
 class Mcp(RootModel[dict[str, McpConfig]]):
@@ -149,6 +150,20 @@ class Telemetry(BaseModel):
     )
     backend: Literal["phoenix"] | None = None
     phoenix: Phoenix | None = None
+
+
+class HarnessConfig(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    default_model: str
+    available_models: Annotated[list[str], Field(min_length=1)]
+    thinking: Thinking | None = None
+    capabilities: list[CapabilityConfig] | None = None
+
+
+class Harness(RootModel[dict[str, HarnessConfig]]):
+    root: Annotated[dict[str, HarnessConfig], Field(min_length=1)]
 
 
 class ConfigSchema(BaseModel):

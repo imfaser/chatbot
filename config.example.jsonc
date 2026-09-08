@@ -63,6 +63,12 @@
   // ---- harness：必填段（至少一个）----
   // default_model / available_models 直接引用上面的 provider map key（即暴露给前端
   // 的模型名），不拼接任何前缀。运行时应校验引用是否存在于 provider 段。
+  // capabilities 设计意图:能力配置是"本项目配置公民",遵循本仓库 schema 范式而非照搬
+  // Pydantic AI AgentSpec 语法;未来由 harness 工厂把它翻译为 Pydantic AI 能力实例
+  // (经 custom_capability_types / Agent.from_spec,内置 Instrumentation 无需注册)。
+  // 扩展规则:加能力 = schema 加一个判别分支 + 工厂 registry 注册;给已有能力加参数 =
+  // schema 加正式字段 + datamodel-codegen 重生成(幂等)。capabilities 数组在 env 只覆盖
+  // harness 其他字段时会被保留(深合并),env 整体给到该键时才整段替换(与 mcp 段一致)。
   "harness": {
     "code": {
       "default_model": "gpt-5",
@@ -72,7 +78,19 @@
         "deepseek-v4-flash"
       ],
       // thinking 可选：enabled 默认 true，effort 默认 medium
-      "thinking": { "enabled": true, "effort": "max" } // effort: low|medium|high|max
+      "thinking": { "enabled": true, "effort": "max" }, // effort: low|medium|high|max
+      // capabilities 可选:该 agent 声明的能力清单,缺省(不写)= 无额外能力。
+      // 数组元素为判别式对象:type 是能力名(闭集枚举,非自由字符串),其余字段是该能力
+      // 专属参数(强校验,拼错/越界即装载失败)。本期仅支持 instrumentation。
+      "capabilities": [
+        {
+          "type": "instrumentation", // 能力类型闭集,当前唯一取值 instrumentation
+          // 以下为 instrumentation 专属参数,均可省略(省略取默认值):
+          "include_content": true, // 链路数据是否含 prompt/补全/工具调用内容(默认 true)
+          "include_binary_content": true, // 是否含二进制内容,如图片(默认 true)
+          "version": 5 // 数据格式版本,整数 2-6(默认 5)
+        }
+      ]
     }
   },
 

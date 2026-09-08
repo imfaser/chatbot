@@ -16,7 +16,12 @@
     "cfg-h": {
       "default_model": "cfg-a",
       "available_models": ["cfg-a"],
-      "thinking": { "enabled": true, "effort": "high" }
+      "thinking": { "enabled": true, "effort": "high" },
+      "capabilities": [{ "type": "instrumentation" }]
+    },
+    "cfg-h-plain": {
+      "default_model": "cfg-a",
+      "available_models": ["cfg-a"]
     }
   },
   "mcp": {
